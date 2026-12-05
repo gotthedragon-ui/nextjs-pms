@@ -1,0 +1,24 @@
+# สำหรับรัน PostgreSQL บนเครื่องด้วย Docker:
+#   docker compose up -d
+# แล้วตั้งใน .env.local:
+#   DATABASE_URL=postgresql://minipms:minipms@localhost:5432/mini_pms
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mini-pms-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: minipms
+      POSTGRES_PASSWORD: minipms
+      POSTGRES_DB: mini_pms
+    ports:
+      # Only this computer can reach the database (it holds guest data and uses a well-known password).
+      # Remove "127.0.0.1:" only if another machine really must connect — and change the password first.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - mini_pms_pgdata:/var/lib/postgresql/data
+      - ./db/schema.postgres.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+volumes:
+  mini_pms_pgdata:
